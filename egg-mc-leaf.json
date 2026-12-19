@@ -12,7 +12,7 @@
     "eula"
   ],
   "docker_images": {
-    "Leaf (GHCR)": "ghcr.io/klimastech/ptero-mc-leaf:latest"
+    "Minecraft Leaf": "ghcr.io/klimastech/ptero-mc-leaf:latest"
   },
   "file_denylist": [],
   "startup": "/bin/bash /entrypoint.sh",
