@@ -1,0 +1,36 @@
+name: Build and push image
+
+on:
+  schedule:
+    - cron: "57 3 * * 1"   # co poniedzialek 03:57 UTC: swiezy Ubuntu, Temurin 21 i 25
+  push:
+    branches: [main]
+    paths: [Dockerfile, entrypoint.sh, .github/workflows/build.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        run: echo "date=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          pull: true        # zawsze swiezy ubuntu:24.04 i obrazy Temurin
+          no-cache: true    # zawsze swiezy apt
+          tags: |
+            ghcr.io/klimastech/ptero-mc-leaf:latest
+            ghcr.io/klimastech/ptero-mc-leaf:${{ steps.meta.outputs.date }}

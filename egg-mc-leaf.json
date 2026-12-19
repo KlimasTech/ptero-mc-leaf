@@ -1,0 +1,94 @@
+{
+  "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
+  "meta": {
+    "version": "PTDL_v2",
+    "update_url": null
+  },
+  "exported_at": "2026-12-19T20:00:00+01:00",
+  "name": "Minecraft Leaf",
+  "author": "kontakt@klimastech.eu.org",
+  "description": "Serwer Minecraft Java na Leaf (fork Papera nastawiony na wydajnosc, zgodny z pluginami Spigot/Paper). Jeden port. Leaf pobiera sie przy starcie z GitHub Releases z weryfikacja SHA-256, Java 21 lub 25 dobiera sie automatycznie. Obraz: ghcr.io/klimastech/ptero-mc-leaf (przebudowywany co tydzien).",
+  "features": [
+    "eula"
+  ],
+  "docker_images": {
+    "Leaf (GHCR)": "ghcr.io/klimastech/ptero-mc-leaf:latest"
+  },
+  "file_denylist": [],
+  "startup": "/bin/bash /entrypoint.sh",
+  "config": {
+    "files": "{\"server.properties\": {\"parser\": \"properties\", \"find\": {\"server-ip\": \"\", \"server-port\": \"{{server.build.default.port}}\", \"query.port\": \"{{server.build.default.port}}\"}}}",
+    "startup": "{\"done\": \")! For help, type \\\"help\\\"\"}",
+    "logs": "{}",
+    "stop": "stop"
+  },
+  "scripts": {
+    "installation": {
+      "script": "#!/bin/bash\nmkdir -p /mnt/server\necho 'Instalacja zakonczona. Leaf zostanie pobrany przy pierwszym starcie.'\n",
+      "container": "ubuntu:24.04",
+      "entrypoint": "bash"
+    }
+  },
+  "variables": [
+    {
+      "name": "Wersja Minecrafta",
+      "description": "Wersja Leafa: latest (najnowsza) albo konkretna, np. 1.21.11 (Java 21) lub 26.3 (Java 25). Dostepne: 1.21.8, 1.21.11, 26.1.2, 26.2, 26.3. Zmiana wersji na starsza moze uszkodzic swiat, zrob kopie.",
+      "env_variable": "MC_VERSION",
+      "default_value": "latest",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|max:20|regex:/^(latest|[0-9]+(\\.[0-9]+)*)$/",
+      "field_type": "text"
+    },
+    {
+      "name": "Aktualizuj Leafa przy starcie",
+      "description": "1 = przy kazdym starcie sprawdza i pobiera najnowszy build wybranej wersji (weryfikacja SHA-256, poprzedni jar zostaje jako server.jar.prev). 0 = zostaje obecny plik.",
+      "env_variable": "LEAF_AUTO_UPDATE",
+      "default_value": "1",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|in:0,1",
+      "field_type": "text"
+    },
+    {
+      "name": "Wersja Javy",
+      "description": "auto = dobiera sam (Minecraft 26.x = Java 25, starsze = Java 21). Mozna wymusic 21 lub 25.",
+      "env_variable": "JAVA_VERSION",
+      "default_value": "auto",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|in:auto,21,25",
+      "field_type": "text"
+    },
+    {
+      "name": "Heap (% limitu pamieci)",
+      "description": "Jaka czesc limitu pamieci serwera ma dostac heap Javy (reszta na pamiec natywna). Heap jest dodatkowo ograniczony do limitu minus 512 MB.",
+      "env_variable": "MEMORY_PERCENT",
+      "default_value": "85",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|integer|between:50,95",
+      "field_type": "text"
+    },
+    {
+      "name": "Dodatkowe argumenty JVM",
+      "description": "Opcjonalne, dopisywane przed -jar, np. -Dcom.mojang.eula.agree=true.",
+      "env_variable": "JVM_EXTRA_ARGS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|max:500",
+      "field_type": "text"
+    },
+    {
+      "name": "Token GitHub (opcjonalny)",
+      "description": "Tylko jesli GitHub API ogranicza sprawdzanie wersji (limit 60 zapytan/h na adres IP). Token bez zadnych uprawnien wystarczy.",
+      "env_variable": "GITHUB_TOKEN",
+      "default_value": "",
+      "user_viewable": false,
+      "user_editable": true,
+      "rules": "nullable|string|max:200",
+      "field_type": "text"
+    }
+  ]
+}
