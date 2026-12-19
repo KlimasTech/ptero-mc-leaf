@@ -17,7 +17,7 @@
   "file_denylist": [],
   "startup": "/bin/bash /entrypoint.sh",
   "config": {
-    "files": "{\"server.properties\": {\"parser\": \"properties\", \"find\": {\"server-ip\": \"\", \"server-port\": \"{{server.build.default.port}}\", \"query.port\": \"{{server.build.default.port}}\"}}}",
+    "files": "{\"server.properties\": {\"parser\": \"properties\", \"find\": {\"server-ip\": \"\", \"server-port\": \"{{server.build.default.port}}\", \"query.port\": \"{{server.build.default.port}}\", \"max-players\": \"{{server.build.env.MAX_PLAYERS}}\"}}}",
     "startup": "{\"done\": \")! For help, type \\\"help\\\"\"}",
     "logs": "{}",
     "stop": "stop"
@@ -30,6 +30,16 @@
     }
   },
   "variables": [
+    {
+      "name": "Maksymalna liczba graczy",
+      "description": "Liczba slotów (max-players w server.properties). Zapisuje się przy każdym starcie.",
+      "env_variable": "MAX_PLAYERS",
+      "default_value": "20",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|integer|between:1,2000",
+      "field_type": "text"
+    },
     {
       "name": "Wersja Minecrafta",
       "description": "Wersja Leafa: latest (najnowsza) albo konkretna, np. 1.21.11 (Java 21) lub 26.3 (Java 25). Dostepne: 1.21.8, 1.21.11, 26.1.2, 26.2, 26.3. Zmiana wersji na starsza moze uszkodzic swiat, zrob kopie.",
