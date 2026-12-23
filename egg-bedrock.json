@@ -1,0 +1,122 @@
+{
+  "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
+  "meta": {
+    "version": "PTDL_v2",
+    "update_url": null
+  },
+  "exported_at": "2026-12-23T11:00:00+01:00",
+  "author": "kontakt@klimastech.eu.org",
+  "features": null,
+  "file_denylist": [],
+  "name": "Minecraft Bedrock",
+  "description": "Oficjalny serwer Minecraft Bedrock Edition (Windows 10/11, konsole, telefony) z transportem NetherNet (wymagany przez klientow 1.26.60+): sygnalizacja TCP i gra UDP na tym samym porcie glownej alokacji. Publiczny adres IP jest wykrywany przy starcie (lub ustaw PUBLIC_IP).",
+  "docker_images": {
+    "Debian (yolks)": "ghcr.io/parkervcp/yolks:debian"
+  },
+  "startup": "PUBIP=\"{{PUBLIC_IP}}\"; if [ -z \"$PUBIP\" ]; then PUBIP=$(curl -s4 --max-time 6 https://api.ipify.org); fi; if [ -n \"$PUBIP\" ]; then if grep -q \"^server-udp-ports=\" server.properties 2>/dev/null; then sed -i \"s|^server-udp-ports=.*|server-udp-ports=${PUBIP}:{{SERVER_PORT}}:{{SERVER_PORT}}|\" server.properties; else echo \"server-udp-ports=${PUBIP}:{{SERVER_PORT}}:{{SERVER_PORT}}\" >> server.properties; fi; echo \"[BEDROCK] NetherNet: TCP+UDP {{SERVER_PORT}}, adres publiczny $PUBIP\"; else echo \"[BEDROCK] UWAGA: nie ustalono publicznego IP (ustaw PUBLIC_IP)\"; fi; ./bedrock_server",
+  "config": {
+    "files": "{\n    \"server.properties\": {\n        \"parser\": \"properties\",\n        \"find\": {\n            \"server-port\": \"{{server.build.default.port}}\",\n            \"server-name\": \"{{server.build.env.SERVERNAME}}\",\n            \"gamemode\": \"{{server.build.env.GAMEMODE}}\",\n            \"difficulty\": \"{{server.build.env.DIFFICULTY}}\",\n            \"allow-cheats\": \"{{server.build.env.CHEATS}}\",\n            \"max-players\": \"{{server.build.env.MAX_PLAYERS}}\",\n            \"allow-list\": \"{{server.build.env.ALLOW_LIST}}\",\n            \"transport\": \"nethernet\"\n        }\n    }\n}",
+    "startup": "{\"done\": \"Server started\"}",
+    "logs": "{}",
+    "stop": "stop"
+  },
+  "scripts": {
+    "installation": {
+      "script": "#!/bin/bash\n# Minecraft Bedrock Dedicated Server - instalacja/aktualizacja (pliki w /mnt/server)\napt-get update -qq && apt-get install -y -qq curl unzip jq >/dev/null\nmkdir -p /mnt/server && cd /mnt/server\nUA=\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36\"\nif [ -z \"${BEDROCK_VERSION}\" ] || [ \"${BEDROCK_VERSION}\" == \"latest\" ]; then\n  echo \"Pobieram najnowszy serwer Bedrock\"\n  URL=$(curl -sL -A \"$UA\" https://net-secondary.web.minecraft-services.net/api/v1.0/download/links | jq -r '.result.links[] | select(.downloadType==\"serverBedrockLinux\") | .downloadUrl')\nelse\n  echo \"Pobieram serwer Bedrock ${BEDROCK_VERSION}\"\n  URL=\"https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-${BEDROCK_VERSION}.zip\"\nfi\n[ -n \"$URL\" ] || { echo \"Nie udalo sie ustalic adresu pobierania\"; exit 1; }\necho \"URL: $URL\"\nfor f in server.properties permissions.json allowlist.json; do [ -f \"$f\" ] && cp -f \"$f\" \"$f.bak\"; done\ncurl -fL -A \"$UA\" -o bedrock.zip \"$URL\" || { echo \"Pobieranie nieudane\"; exit 1; }\nunzip -o -q bedrock.zip && rm -f bedrock.zip\nfor f in server.properties permissions.json allowlist.json; do [ -f \"$f.bak\" ] && cp -f \"$f.bak\" \"$f\" && rm -f \"$f.bak\"; done\nchmod +x bedrock_server\necho \"Instalacja zakonczona\"\n",
+      "container": "ghcr.io/parkervcp/installers:debian",
+      "entrypoint": "bash"
+    }
+  },
+  "variables": [
+    {
+      "name": "Wersja Bedrock",
+      "description": "latest = najnowsza; inna wersja np. 1.21.100.7 (po zmianie zreinstaluj serwer).",
+      "env_variable": "BEDROCK_VERSION",
+      "default_value": "latest",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|max:20",
+      "field_type": "text"
+    },
+    {
+      "name": "LD_LIBRARY_PATH",
+      "description": "Wymagane przez serwer Bedrock.",
+      "env_variable": "LD_LIBRARY_PATH",
+      "default_value": ".",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|string|max:20",
+      "field_type": "text"
+    },
+    {
+      "name": "Nazwa serwera",
+      "description": "Nazwa widoczna na liscie serwerow.",
+      "env_variable": "SERVERNAME",
+      "default_value": "Bedrock Server",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|max:50",
+      "field_type": "text"
+    },
+    {
+      "name": "Tryb gry",
+      "description": "survival, creative lub adventure.",
+      "env_variable": "GAMEMODE",
+      "default_value": "survival",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|in:survival,creative,adventure",
+      "field_type": "text"
+    },
+    {
+      "name": "Poziom trudnosci",
+      "description": "peaceful, easy, normal lub hard.",
+      "env_variable": "DIFFICULTY",
+      "default_value": "easy",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|in:peaceful,easy,normal,hard",
+      "field_type": "text"
+    },
+    {
+      "name": "Cheaty",
+      "description": "Czy dozwolone komendy cheatow.",
+      "env_variable": "CHEATS",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Maks. graczy",
+      "description": "Limit graczy (w ofercie ustawiany planem).",
+      "env_variable": "MAX_PLAYERS",
+      "default_value": "10",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|numeric|between:1,200",
+      "field_type": "text"
+    },
+    {
+      "name": "Lista dozwolonych (allowlist)",
+      "description": "true = wchodza tylko gracze z allowlist.json (dodaj w konsoli: allowlist add NICK). Domyslnie false.",
+      "env_variable": "ALLOW_LIST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Publiczny adres IP",
+      "description": "Puste = wykrywany automatycznie przy starcie (potrzebny graczom spoza sieci lokalnej).",
+      "env_variable": "PUBLIC_IP",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|max:45",
+      "field_type": "text"
+    }
+  ]
+}

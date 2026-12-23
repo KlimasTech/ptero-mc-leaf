@@ -34,3 +34,7 @@ Workflow przebudowuje obraz co poniedziałek (bez cache, z `--pull`): świeży U
 ## Licencja
 
 MIT.
+
+## Wariant Bedrock
+
+`egg-bedrock.json` – osobne jajko „Minecraft Bedrock” (oficjalny Bedrock Dedicated Server, obraz `ghcr.io/parkervcp/yolks:debian`, pobieranie serwera przy instalacji). Używa transportu NetherNet wymaganego przez klientów 1.26.60+: sygnalizacja TCP i gra UDP na tym samym porcie głównej alokacji, publiczny IP wykrywany przy starcie (lub zmienna `PUBLIC_IP`). Domyślnie `allow-list=false`.
