@@ -5,7 +5,7 @@
     "update_url": null
   },
   "exported_at": "2026-12-19T20:00:00+01:00",
-  "name": "Minecraft",
+  "name": "Minecraft Leaf",
   "author": "kontakt@klimastech.eu.org",
   "description": "Serwer Minecraft Java na Leaf (fork Papera nastawiony na wydajnosc, zgodny z pluginami Spigot/Paper). Jeden port. Leaf pobiera sie przy starcie z GitHub Releases z weryfikacja SHA-256, Java 21 lub 25 dobiera sie automatycznie. Obraz: ghcr.io/klimastech/ptero-mc-leaf (przebudowywany co tydzien).",
   "features": [
